@@ -1,43 +1,772 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OneMail — tes mails, ton agenda et tes tâches sur un seul écran</title>
-<meta name="description" content="Une app Mac qui réunit tes mails, ton agenda et tes tâches sur un seul écran. Le tri se fait sur ton Mac&nbsp;: aucun mail n'est envoyé à un serveur de OneMail.">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneMail</title>
+<meta name="description" content="Mail, calendar and tasks on one screen. OneMail sorts your inboxes on your Mac. No servers, no analytics.">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OneMail">
 <meta property="og:title" content="OneMail">
-<meta property="og:description" content="Tes mails, ton agenda et tes tâches sur un seul écran. Tout reste sur ton Mac.">
+<meta property="og:description" content="Mail, calendar and tasks on one screen. Everything stays on your Mac.">
 <meta property="og:url" content="https://j8x7ygp2cp-coder.github.io/onemail-site/">
 <meta property="og:image" content="https://j8x7ygp2cp-coder.github.io/onemail-site/img/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="L'icône de OneMail, avec « Tes mails, ton agenda et tes tâches sur un seul écran. Tout reste sur ton Mac. »">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:image:alt" content="The OneMail icon: mail, calendar and tasks on one screen. Everything stays on your Mac.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css"></head>
-<body><main>
-<header class="hero">
-<img class="app-icon" src="img/icon.png" width="128" height="128" alt="Icône de OneMail">
-<h1>OneMail</h1>
-<p class="lead">Une app Mac qui réunit tes mails, ton agenda et tes tâches sur un seul écran.</p>
-</header>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout idea: soft mesh hero with a product preview, then airy sections; legal pages are views on the same page, routed by hash. */
+:root{
+  color-scheme: light;
+  --bg:#EEF0F4;
+  --ink:#1D1D1F;
+  --ink2:#4E4E54;
+  --accent:#005BC0;
+  --accent-dark:#00428C;
+  --alert:#C4000F;
+  --card:rgba(255,255,255,.72);
+  --line:rgba(60,60,80,.14);
+  --display:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--display);font-size:17px;line-height:1.55;overflow-x:hidden}
+a{color:var(--accent)}a:hover{color:var(--accent-dark)}
+:focus-visible{outline:3px solid rgba(0,91,192,.5);outline-offset:3px;border-radius:6px}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--accent)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.hidden{display:none !important}
 
-<section class="points">
-<div class="point">
-<h2>Ce qui demande une action</h2>
-<p>OneMail lit tes boîtes mail (Gmail, Outlook, iCloud, IMAP), repère ce qui demande une action et le range pour toi.</p>
+/* mesh grounds */
+.mesh{position:relative;overflow:hidden}
+.mesh::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(at 0% 0%,#A9C1EE 0,transparent 55%),radial-gradient(at 50% 0%,#B9D4EC 0,transparent 50%),
+  radial-gradient(at 100% 0%,#D8CFF0 0,transparent 55%),radial-gradient(at 0% 100%,#CFD6F0 0,transparent 55%),
+  radial-gradient(at 100% 100%,#CDE8E6 0,transparent 55%),#C9C3EC}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.85;pointer-events:none}
+.blob.a{left:-10%;top:-20%;width:60%;height:70%;background:#A9C1EE;animation:driftA 22s ease-in-out infinite}
+.blob.b{right:-15%;top:10%;width:55%;height:65%;background:#DCCBEE;animation:driftB 26s ease-in-out infinite}
+.blob.c{left:30%;bottom:-25%;width:50%;height:55%;background:#CDE8E6;animation:driftA 30s ease-in-out infinite}
+@keyframes driftA{50%{transform:translate(9%,7%) scale(1.15)}}
+@keyframes driftB{50%{transform:translate(-10%,5%) scale(.92)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}html{scroll-behavior:auto}}
+.mesh>.wrap{position:relative}
+
+/* header */
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(255,255,255,.5);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 30px rgba(40,50,110,.10)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:19px;letter-spacing:-.01em}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--ink);text-decoration:none;padding:12px 14px}
+nav a.cta{background:var(--accent);color:#fff;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,60,140,.28)}
+.cta{transition:transform .2s,filter .2s}.cta:hover{transform:scale(1.03);filter:brightness(1.08);color:#fff}
+@media (max-width:860px){nav .nl{display:none}nav a.cta{padding:0 14px;font-size:12px;white-space:nowrap}}
+
+/* hero */
+.hero{padding:88px 0 56px;text-align:center}
+.hero h1{margin:24px auto 0;max-width:1100px;font-size:clamp(48px,8.4vw,112px);line-height:.98;letter-spacing:-.045em;font-weight:800}
+.hero .lede{margin:28px auto 0;max-width:620px;font-size:20px;color:#3F3F46}
+.actions{margin-top:36px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px rgba(0,60,140,.28)}
+.small{font-size:15px;color:#3F3F46}
+.soon{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#3F3F46}
+
+/* product preview */
+.preview{margin:0 auto;max-width:1100px;padding-bottom:96px}
+.win{border-radius:26px;background:rgba(255,255,255,.34);backdrop-filter:blur(40px) saturate(1.7);-webkit-backdrop-filter:blur(40px) saturate(1.7);border:1px solid rgba(255,255,255,.8);box-shadow:0 40px 100px rgba(40,50,110,.22),inset 0 1px 0 rgba(255,255,255,.9);padding:14px;font-size:13px;line-height:1.45;text-align:left}
+.dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:6px;display:block}
+.winbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:6px 8px 14px}
+.seg{margin-left:auto;display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8)}
+.seg span{padding:5px 14px;border-radius:999px;color:var(--ink2)}.seg span.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cols{display:flex;flex-wrap:wrap;gap:12px}
+.colL{flex:999 1 460px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.colR{flex:1 1 300px;min-width:0}
+.pane{border-radius:20px;padding:14px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9)}
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9)}
+.pill{display:inline-flex;align-items:center;padding:7px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600}
+.row{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:14px}
+.row.hl{background:rgba(255,255,255,.92)}
+.row .dot{flex:none;width:24px;height:24px;border-radius:12px;background:linear-gradient(180deg,#fff,#E6EAF5);border:1px solid rgba(120,130,160,.35)}
+.row .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.row .tt{display:flex;justify-content:space-between;gap:10px}
+.sec-h{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}
+.sec-h b{font-size:17px}.sec-h .n{margin-left:auto;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.slot{display:flex;gap:10px;align-items:stretch;min-height:34px}
+.slot .h{width:44px;color:#5E5E63;font-variant-numeric:tabular-nums}
+.slot .l{flex:1;border-top:1px solid var(--line)}
+.slot .ev{flex:1;padding:8px 10px;border-radius:8px;font-weight:600}
+.ev.blue{background:rgba(114,152,224,.22);border-left:3px solid #7298E0}
+.ev.green{background:rgba(111,176,143,.22);border-left:3px solid #6FB08F}
+.ev.violet{background:rgba(165,133,219,.22);border-left:3px solid #A585DB}
+.tasks{margin-top:10px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.chk{display:flex;gap:10px;align-items:center}
+.chk i{width:20px;height:20px;border-radius:10px;border:1.5px solid #7C7C82;display:block;flex:none}
+.chk.done{color:#5E5E63;text-decoration:line-through}.chk.done i{background:var(--accent);border-color:var(--accent)}
+
+/* sections */
+section.s{padding:112px 0}
+section.s h2{margin-top:20px;max-width:980px;font-size:clamp(38px,5.6vw,72px);line-height:1.03;letter-spacing:-.04em;font-weight:800}
+.lead{margin-top:24px;max-width:640px;font-size:19px;color:var(--ink2)}
+.grid3{margin-top:56px;display:flex;flex-wrap:wrap;gap:16px}
+.card{flex:1 1 300px;min-width:0;border-radius:20px;padding:28px;background:rgba(255,255,255,.72);border:1px solid #fff;box-shadow:0 2px 10px rgba(40,50,110,.06);display:flex;flex-direction:column;gap:14px}
+.card .tag{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.card h3{font-size:24px;letter-spacing:-.02em}
+.card p{color:var(--ink2)}
+
+/* how it works */
+.step{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.step .num{font-family:var(--mono);font-size:13px;letter-spacing:.1em;color:var(--accent)}
+.step h3{font-size:36px;line-height:1.05;letter-spacing:-.035em;font-weight:800}
+.step p{color:var(--ink2);font-size:18px}
+.demo{margin-top:auto;border-radius:22px;padding:16px;background:radial-gradient(at 0% 0%,#B9D4EC 0,transparent 55%),radial-gradient(at 100% 100%,#DCCBEE 0,transparent 55%),#C9C3EC;border:1px solid rgba(255,255,255,.8);box-shadow:0 20px 50px rgba(40,50,110,.16);font-size:13px;line-height:1.4;display:flex;flex-direction:column;gap:8px}
+.glass{padding:12px;border-radius:14px;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.9)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:600;white-space:nowrap}
+.chip i{width:6px;height:6px;border-radius:3px;display:block}
+.sheet{border-radius:14px;background:rgba(238,240,244,.92)}
+.sheet div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid rgba(60,60,80,.1)}
+.sheet div:last-child{border:0}.sheet span{color:var(--ink2)}.sheet b{font-weight:600;text-align:right}
+.drag{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:0 8px 16px rgba(0,0,0,.16);font-weight:600;transform:rotate(-1.5deg)}
+.arrow{align-self:center;color:var(--accent);font-size:20px;line-height:1}
+.pilltask{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 12px rgba(40,50,110,.12);font-weight:600}
+.pilltask i{width:12px;height:12px;border-radius:6px;border:2px solid var(--accent);display:block}
+.note{font-size:12px;color:var(--ink2)}
+
+/* piles */
+.piles{margin-top:48px;display:flex;flex-wrap:wrap;gap:16px}
+.pile{flex:1 1 300px;min-width:0;padding:18px;border-radius:20px;border:1px solid #fff;display:flex;flex-direction:column;gap:8px}
+.pile.p1{background:rgba(255,255,255,.78);box-shadow:0 2px 12px rgba(40,50,110,.06)}
+.pile.p2{background:rgba(255,255,255,.6)}.pile.p3{background:rgba(255,255,255,.5)}
+.pile .hd{display:flex;align-items:center;gap:8px}.pile .hd b{font-size:20px;letter-spacing:-.01em}.pile .hd .n{margin-left:auto;font-weight:700;font-size:20px;color:var(--ink2)}.p1 .hd .n{color:var(--accent)}
+.pile .sub{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding-bottom:4px}
+.mail{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.9);display:flex;flex-direction:column;font-size:15px}
+.mail span{color:var(--ink2)}
+.moved{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px 14px 20px;border-radius:20px;background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 10px 30px rgba(40,50,110,.10)}
+.moved p{flex:1 1 260px}
+.topics{margin-top:96px;display:flex;flex-wrap:wrap;gap:32px 48px;align-items:center}
+.topics h3{font-size:clamp(32px,4.2vw,52px);line-height:1.05;letter-spacing:-.035em;font-weight:800}
+.topics .txt{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.topics .txt p{max-width:480px;font-size:18px;color:var(--ink2)}
+.topics .vis{flex:1.3 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.tg{display:flex;align-items:center;gap:12px}
+.sw{flex:none;width:36px;height:22px;border-radius:11px;background:var(--accent);position:relative}.sw::after{content:"";position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:9px;background:#fff}
+.hit{display:flex;align-items:flex-start;gap:10px}
+.hit b{flex:none;padding:2px 10px;border-radius:999px;background:rgba(0,91,192,.12);color:var(--accent);font-size:13px}
+.hit em{font-size:14px;color:var(--ink2)}
+
+/* privacy band */
+.band{position:relative;background:var(--accent);color:#fff}
+.band .mono{color:#DCE7FA}
+.band h2{font-size:clamp(52px,9vw,128px) !important;line-height:.95 !important;letter-spacing:-.05em !important}
+.band .it{color:#C9D9F6}
+.band .lead{color:#E6EEFB;font-size:20px}
+.facts{margin-top:64px;display:flex;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.35)}
+.facts div{flex:1 1 280px;padding:28px 28px 0 0;display:flex;flex-direction:column;gap:10px}
+.facts b{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#DCE7FA}
+.facts span{font-size:18px}
+.ghost{margin-top:48px;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;font-weight:600}
+.ghost:hover{color:#fff;background:rgba(255,255,255,.26)}
+
+/* closing */
+.closing{text-align:center;padding:112px 0}
+.closing h2{margin:0 auto;max-width:900px;font-size:clamp(42px,6.4vw,84px);line-height:1;letter-spacing:-.045em;font-weight:800}
+
+footer.foot{max-width:1200px;margin:0 auto;padding:36px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--ink2)}
+footer.foot .links{display:flex;flex-wrap:wrap;gap:8px 24px}
+
+/* legal views */
+.legal-hero{padding:96px 0 64px}
+.legal-hero h1{margin-top:24px;font-size:clamp(52px,9vw,124px);line-height:.95;letter-spacing:-.05em;font-weight:800}
+.doc{max-width:820px;margin:0 auto 96px;border-radius:26px;padding:clamp(24px,5vw,56px);background:var(--card);backdrop-filter:blur(40px) saturate(1.6);-webkit-backdrop-filter:blur(40px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 30px 80px rgba(40,50,110,.14),inset 0 1px 0 #fff;line-height:1.65}
+.short{padding:22px 24px;border-radius:20px;background:var(--accent);color:#fff;margin-bottom:48px}
+.short .mono{color:#DCE7FA;margin-bottom:8px;font-size:12px}.short p{font-size:18px}
+.item{padding:28px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 32px}
+.item:first-child{border-top:0;padding-top:0}.item:last-child{padding-bottom:0}
+.item .k{flex:0 0 160px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding-top:4px}
+.item .b{flex:1 1 400px;min-width:0}
+.item h2{font-size:26px;letter-spacing:-.02em;margin:0 0 12px}
+.item ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.item p.big{font-size:19px}
+
+/* scroll animations */
+@keyframes omRise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.om-lift{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.om-lift:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(30,40,90,.16)}
+@media (prefers-reduced-motion:reduce){.om-lift{transition:none}}
+.om-stagecol{position:sticky;top:96px;align-self:flex-start}
+.om-chap{transition:opacity .35s}
+.om-chapbtn{background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+@media (max-width:860px){.om-stagecol{order:-1;top:0;z-index:3}.om-chap{min-height:640px !important}}
+@keyframes omG1{0%{left:26px;top:292px;width:calc(56% - 45px);height:70px;border-radius:14px;opacity:0;transform:scale(1)}8%{opacity:1;transform:scale(1.03)}55%{left:calc(56% + 55px);top:466px;width:210px;height:30px;border-radius:15px;transform:none}66%{top:481px}77%{top:496px}90%{opacity:1}100%{left:calc(56% + 55px);top:496px;width:210px;height:30px;border-radius:15px;opacity:0}}
+@keyframes omG2{0%{left:26px;top:108px;width:calc(56% - 45px);height:176px;border-radius:14px;opacity:0;transform:scale(1)}8%{opacity:1;transform:scale(1.02)}70%{left:calc(56% + 55px);top:394px;width:calc(44% - 76px);height:58px;border-radius:10px;transform:none}88%{opacity:1}100%{left:calc(56% + 55px);top:394px;width:calc(44% - 76px);height:58px;border-radius:10px;opacity:0}}
+@keyframes omCardOut{0%,40%{opacity:1}50%,100%{opacity:0}}
+@keyframes omPillIn{0%,45%{opacity:0}55%,100%{opacity:1}}
+@keyframes omHollow{0%{opacity:1}8%,85%{opacity:.3;transform:scale(.98)}100%{opacity:1;transform:none}}
+@keyframes omPop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+@keyframes omTick{0%,45%{opacity:0;transform:scale(.8)}55%,85%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes omFade{from{opacity:0}to{opacity:1}}
+@keyframes omSheet{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes omUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes omGlow{0%,100%{box-shadow:0 0 0 rgba(0,91,192,0)}50%{box-shadow:0 0 18px 2px rgba(0,91,192,.6)}}
+@keyframes omPress{0%,100%{transform:none}50%{transform:scale(.9)}}
+.om-g1,.om-g2{position:absolute;opacity:0;pointer-events:none;z-index:5;overflow:hidden}
+.om-s1 .om-g1{animation:omG1 3.1s cubic-bezier(.3,.7,.2,1) .5s both}
+.om-s1 .om-g1 .om-gc{animation:omCardOut 3.1s .5s both}
+.om-s1 .om-g1 .om-gp{animation:omPillIn 3.1s .5s both}
+.om-s1 .om-src1{animation:omHollow 3.4s .5s both}
+.om-task{opacity:0}
+.om-s1 .om-task{animation:omPop .38s cubic-bezier(.34,1.56,.64,1) 3.5s both}
+.om-s2 .om-task{opacity:1}
+.om-t16{opacity:0}.om-s1 .om-t16{animation:omTick 3.1s .5s both}
+.om-s0 .om-brk{animation:omFade .6s 1.1s both,omFadeOut .25s 6.7s forwards}
+.om-s1 .om-brk,.om-s2 .om-brk{opacity:0}
+.om-booked{opacity:0}
+.om-s0 .om-booked{animation:omPop .38s cubic-bezier(.34,1.56,.64,1) 6.8s both}
+.om-s1 .om-booked,.om-s2 .om-booked{opacity:1}
+.om-s0 .om-sendbtn{animation:omPress .35s 6.0s both}
+@keyframes omFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes omClose{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-48%) scale(.97)}}
+.om-s0 .om-g2{animation:omG2 2.4s cubic-bezier(.3,.7,.2,1) 2.0s both}
+.om-s0 .om-src2{animation:omHollow 2.9s 2.0s both}
+.om-s0 .om-brkline{animation:omGlow 1.2s ease-in-out 2.1s 2}
+.om-scrim,.om-form{opacity:0;pointer-events:none}
+.om-s0 .om-scrim{animation:omFade .45s 4.3s both,omFadeOut .28s 6.4s forwards}
+.om-s0 .om-form{animation:omSheet .45s cubic-bezier(.2,.8,.2,1) 4.3s both,omClose .28s 6.4s forwards}
+.om-s0 .om-chip{animation:omUp .4s both}
+.om-replies,.om-drawer{opacity:0}
+.om-s2 .om-replies{animation:omUp .4s .2s both}
+.om-s2 .om-drawer{animation:omUp .45s cubic-bezier(.2,.8,.2,1) 1.1s both}
+.om-s2 .om-sugg{animation:omPress .35s 1.9s both}
+.om-w{opacity:0}.om-s2 .om-w{animation:omFade .22s both}
+.om-note{opacity:0}.om-s2 .om-note{animation:omUp .45s 5.3s both}
+.om-claire{transition:background .3s,box-shadow .3s}
+.om-s0 .om-claire,.om-s2 .om-claire{background:#ffffff;box-shadow:0 4px 16px rgba(40,50,110,.10)}
+@media (prefers-reduced-motion:reduce){.om-st *{animation-duration:.01s !important;animation-delay:0s !important}.om-chap{transition:none}}
+.om-armed .om-pi,.om-armed .om-movebar{opacity:0}
+.om-in .om-pi{animation:omUp .55s cubic-bezier(.2,.8,.2,1) both}
+.om-in .om-movebar{animation:omUp .55s cubic-bezier(.2,.8,.2,1) 1.3s both}
+@keyframes omRiseTop{from{transform:translateY(108px)}to{transform:none}}
+@keyframes omDownK{from{transform:translateY(-86px)}to{transform:none}}
+@keyframes omDownKm{from{transform:translateY(-126px)}to{transform:none}}
+.om-tin .om-hit{animation:omRiseTop .8s cubic-bezier(.3,.7,.2,1) .6s both}
+.om-tin .om-down{animation:omDownK .8s cubic-bezier(.3,.7,.2,1) .6s both}
+.om-tin .om-hitx{animation:omUp .45s 1.5s both}
+@keyframes omG1c{0%{left:18px;top:260px;width:calc(55% - 31px);height:62px;border-radius:14px;opacity:0;transform:scale(1)}8%{opacity:1;transform:scale(1.03)}55%{left:calc(55% + 49px);top:290px;width:calc(45% - 67px);height:28px;border-radius:14px;transform:none}66%{top:304px}77%{top:318px}90%{opacity:1}100%{left:calc(55% + 49px);top:318px;width:calc(45% - 67px);height:28px;border-radius:14px;opacity:0}}
+@keyframes omG2c{0%{left:18px;top:92px;width:calc(55% - 31px);height:160px;border-radius:14px;opacity:0;transform:scale(1)}8%{opacity:1;transform:scale(1.02)}70%{left:calc(55% + 49px);top:209px;width:calc(45% - 67px);height:61px;border-radius:10px;transform:none}88%{opacity:1}100%{left:calc(55% + 49px);top:209px;width:calc(45% - 67px);height:61px;border-radius:10px;opacity:0}}
+@media (max-width:860px){
+.om-sec{padding-top:32px !important;padding-bottom:72px !important}
+.om-h2{font-size:38px !important}
+.om-chap{min-height:600px !important;justify-content:flex-start !important;padding-top:24px;box-sizing:border-box}
+.om-chapt{font-size:30px !important}
+.om-chapp{font-size:17px !important}
+.om-tail{height:320px !important}
+.om-stagecol{order:-1;top:8px;z-index:3}
+.om-st{height:470px !important;font-size:12px !important;border-radius:22px !important}
+.om-bar{height:44px !important;padding:0 14px !important}
+.om-badge{font-size:10px !important;padding:4px 10px !important}
+.om-mp{left:10px !important;top:50px !important;width:calc(55% - 15px) !important;height:410px !important;padding:10px 8px 0 !important}
+.om-cl{height:160px !important;padding:8px !important}
+.om-replies,.om-num{display:none !important}
+.om-snip,.om-rpx,.om-calic,.om-early,.om-bksub{display:none !important}
+.om-r1,.om-r2{height:62px !important;padding:8px !important}
+.om-dp{left:calc(55% + 5px) !important;right:10px !important;top:50px !important;height:410px !important}
+.om-hl12{top:34px !important}.om-ht12{top:36px !important}
+.om-hl13{top:96px !important}.om-ht13{top:88px !important}
+.om-hl14{top:158px !important}.om-ht14{top:150px !important}
+.om-hl15{top:220px !important}.om-ht15{top:212px !important}
+.om-hl16{top:282px !important}.om-ht16{top:274px !important}
+.om-hl17{top:344px !important}.om-ht17{top:336px !important}
+.om-ev2{top:65px !important;left:50px !important;right:8px !important;height:56px !important;padding:4px 8px !important}
+.om-brk{top:159px !important;height:61px !important;left:44px !important;right:8px !important}
+.om-brkpill{top:auto !important;bottom:4px !important;font-size:11px !important;padding:2px 8px !important}
+.om-t16{top:273px !important}
+.om-booked{top:159px !important;height:61px !important;left:50px !important;right:8px !important;padding:4px 8px !important}
+.om-task{left:44px !important;top:268px !important;width:calc(100% - 52px) !important;height:28px !important;padding:0 6px !important;gap:5px !important;font-size:11px !important}
+.om-gp{padding:0 6px !important;gap:5px !important;font-size:11px !important}
+.om-drawer{left:10px !important;right:10px !important;width:auto !important;top:196px !important;height:264px !important;padding:12px !important}
+.om-form{padding:16px !important}
+.om-s1 .om-g1{animation-name:omG1c}
+.om-s0 .om-g2{animation-name:omG2c}
+.om-tin .om-down{animation-name:omDownKm}
+}
+@media (prefers-reduced-motion:reduce){.om-sortsec *{animation-duration:.01s !important;animation-delay:0s !important}}
+@keyframes omHeroOut{from{transform:none;opacity:1}to{transform:translateY(-60px) scale(.97);opacity:.25}}
+@keyframes omPreviewIn{from{transform:perspective(1600px) rotateX(12deg) translateY(40px) scale(.94)}to{transform:none}}
+.om-live .om-hout{animation:omHeroOut 1s linear both paused}
+.om-live .om-pin{animation:omPreviewIn 1s linear both paused;transform-origin:50% 0}
+@media (prefers-reduced-motion:reduce){.om-live .om-hout,.om-live .om-pin{animation:none !important}}
+
+</style>
+</head>
+<body>
+
+<!-- HOME VIEW -->
+<div id="view-home">
+  <div class="mesh om-herosec">
+    <div class="blob a" aria-hidden="true"></div><div class="blob b" aria-hidden="true"></div><div class="blob c" aria-hidden="true"></div>
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href="#product" aria-label="OneMail, home">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9C1EE"/><stop offset="1" stop-color="#C3B5EA"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#ic)"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 16.2l2.8 2.8 5.4-5.6" fill="none" stroke="#005BC0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>OneMail</span>
+        </a>
+        <nav aria-label="Main">
+          <a class="nl" href="#how">How it works</a>
+          <a class="nl" href="#private">Privacy</a>
+          <a class="nl" href="#support">Support</a>
+          <a class="cta" href="#waitlist">Join the waitlist</a>
+        </nav>
+      </header>
+
+      <div class="hero om-hout" id="product">
+        <p class="mono">Coming soon to macOS · Runs on your Mac · No servers</p>
+        <h1>Mail, calendar, tasks.<br><span class="it">One screen.</span></h1>
+        <p class="lede">OneMail reads your inboxes, spots what needs you and sorts the rest — entirely on your Mac. Your calendar and tasks sit right beside it.</p>
+        <div class="actions" id="waitlist">
+          <a class="btn cta" href="mailto:thibaud.pitaud@gmail.com?subject=OneMail%20waitlist">Join the waitlist</a>
+          <p class="small">Send us a short email and we'll write once, when OneMail launches. <a href="mailto:thibaud.pitaud@gmail.com">thibaud.pitaud@gmail.com</a></p>
+          <p class="soon">Coming to the Mac App Store</p>
+        </div>
+      </div>
+
+      <div class="preview om-pin" aria-label="OneMail window, illustrated">
+        <div class="win">
+          <div class="winbar">
+            <div class="dots"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
+            <div style="display:flex;flex-direction:column;margin-left:8px"><strong style="font-size:15px">Thursday, November 7</strong><span style="color:var(--ink2)">5 to handle · 2 meetings</span></div>
+            <div class="seg"><span class="on">All</span><span>Work</span><span>Personal</span></div>
+          </div>
+          <div class="cols">
+            <div class="colL">
+              <div class="now"><span class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--alert)">Now · in 10 min</span><span style="flex:1;font-weight:600;font-size:14px">Product review with Claire</span><span class="pill">Join</span></div>
+              <div class="pane" style="display:flex;flex-direction:column;gap:4px">
+                <div class="sec-h"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#005BC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M13 8l4 4-4 4"/></svg><b>To handle</b><span class="n">5</span></div>
+                <div class="row hl"><span class="dot"></span><div class="tx"><div class="tt"><strong>Claire Martin</strong><span style="color:var(--ink2)">9:12</span></div><span>Can you confirm Thursday for the review?</span><span style="color:var(--alert);font-weight:600;font-size:12px">Reply today</span></div></div>
+                <div class="row"><span class="dot"></span><div class="tx"><div class="tt"><strong>Accounting</strong><span style="color:var(--ink2)">8:40</span></div><span>Invoice #2214 — payment due Friday</span><span style="color:var(--ink2);font-size:12px">This week</span></div></div>
+                <div class="row"><span class="dot"></span><div class="tx"><div class="tt"><strong>Léo Bernard</strong><span style="color:var(--ink2)">Yesterday</span></div><span>Draft deck attached — comments welcome</span><span style="color:var(--ink2);font-size:12px">This week</span></div></div>
+              </div>
+              <div class="pane" style="background:rgba(255,255,255,.58)">
+                <div class="sec-h" style="padding-bottom:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4E4E54" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><b>For your information</b><span class="n" style="color:var(--ink2)">8</span></div>
+                <span style="padding:0 4px;color:var(--ink2)">Your order has shipped · Flight check-in is open · Team lunch moved to 1 pm</span>
+              </div>
+            </div>
+            <div class="colR pane" aria-label="My day">
+              <strong style="font-size:17px;display:block;padding-bottom:6px">My day</strong>
+              <div class="slot"><span class="h">9:00</span><span class="l"></span></div>
+              <div class="slot"><span class="h">10:00</span><span class="ev blue">Product review</span></div>
+              <div class="slot"><span class="h">11:00</span><span class="l"></span></div>
+              <div class="slot"><span class="h">12:30</span><span class="ev green">Lunch with Léo</span></div>
+              <div class="slot"><span class="h">14:00</span><span class="l"></span></div>
+              <div class="slot"><span class="h">15:30</span><span class="ev violet">Dentist</span></div>
+              <div class="tasks">
+                <span class="mono" style="font-size:11px;letter-spacing:.1em">Tasks</span>
+                <div class="chk"><i></i><span>Review draft deck</span></div>
+                <div class="chk"><i></i><span>Pay invoice #2214</span></div>
+                <div class="chk done"><i></i><span>Book train tickets</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="s">
+    <div class="wrap">
+      <p class="mono">01 — What it does</p>
+      <h2>An email, a meeting and a task are <span class="it">the same thing</span>, seen from three angles.</h2>
+      <div class="grid3">
+        <div class="card"><span class="tag">/ Mail</span><h3>Every inbox, sorted</h3><p>Gmail, Outlook, iCloud and any IMAP account in one place. OneMail spots what needs an action and puts the rest out of the way.</p></div>
+        <div class="card"><span class="tag">/ Calendar</span><h3>Your day, alongside</h3><p>Google, Microsoft and Apple calendars on the same screen. Create or move an event without leaving your mail.</p></div>
+        <div class="card"><span class="tag">/ Tasks</span><h3>From email to task</h3><p>Your Google, Microsoft and Apple tasks, right there. Turn any email into a task, check it off when it's done.</p></div>
+      </div>
+    </div>
+  </section>
+
+<section id="how" class="om-sec" style="max-width: 1200px; margin: 0 auto; padding: 40px 24px 120px">
+<p style="margin: 0 0 20px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #4E4E54">02 — How it works</p>
+<h2 class="om-h2" style="margin: 0; max-width: 900px; font-size: clamp(40px, 5.6vw, 76px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 800">Drag, drop, <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: #005BC0">done.</span></h2>
+
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 24px 56px">
+
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column">
+<div id="om-step-0" class="om-chap" style="min-height: 900px; display: flex; flex-direction: column; justify-content: center; gap: 14px; opacity: 1">
+<button class="om-chapbtn" type="button" aria-pressed="true" data-go="0" style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.1em; color: #005BC0">01 / 03</span>
+<span class="om-chapt" style="font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 800">Spotted. <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; color: #005BC0">Booked.</span></span>
+</button>
+<p class="om-chapp" style="margin: 0; max-width: 420px; font-size: 18px; color: #4E4E54">When an email suggests a time, OneMail checks it against your calendar — blue is free, red is taken. Drop the email on a free slot and the invitation is already filled in. Nothing is sent until you say so.</p>
 </div>
-<div class="point">
-<h2>Ta journée au même endroit</h2>
-<p>Ton agenda et tes tâches Google, Microsoft et Apple sont à côté de tes mails. Un mail peut devenir une tâche.</p>
+<div id="om-step-1" class="om-chap" style="min-height: 900px; display: flex; flex-direction: column; justify-content: center; gap: 14px; opacity: 0.32">
+<button class="om-chapbtn" type="button" aria-pressed="false" data-go="1" style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.1em; color: #005BC0">02 / 03</span>
+<span class="om-chapt" style="font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 800">Drag it to <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; color: #005BC0">your day.</span></span>
+</button>
+<p class="om-chapp" style="margin: 0; max-width: 420px; font-size: 18px; color: #4E4E54">Pick up any email and drop it on an hour. It snaps to the quarter hour and lands as a task — no form to fill in.</p>
 </div>
-<div class="point">
-<h2>Tout reste sur ton Mac</h2>
-<p>L'analyse se fait entièrement sur ton Mac&nbsp;: aucun mail n'est envoyé à un serveur de OneMail. OneMail n'en a pas.</p>
+<div id="om-step-2" class="om-chap" style="min-height: 900px; display: flex; flex-direction: column; justify-content: center; gap: 14px; opacity: 0.32">
+<button class="om-chapbtn" type="button" aria-pressed="false" data-go="2" style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.1em; color: #005BC0">03 / 03</span>
+<span class="om-chapt" style="font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 800">Replies, <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; color: #005BC0">ready.</span></span>
+</button>
+<p class="om-chapp" style="margin: 0; max-width: 420px; font-size: 18px; color: #4E4E54">One-click answers for the obvious ones. For the rest, ask your Mac's model for a draft — written on-device, for you to review before anything is sent.</p>
+</div>
+<div aria-hidden="true" class="om-tail" style="height: 700px"></div>
+</div>
+
+<div class="om-stagecol" style="flex: 1.35 1 560px; min-width: 0">
+<div class="om-st om-s0" style="position: relative; height: 640px; border-radius: 26px; overflow: hidden; background: radial-gradient(at 0% 0%, #B9D4EC 0, transparent 55%), radial-gradient(at 100% 100%, #DCCBEE 0, transparent 55%), #C9C3EC; border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 40px 100px rgba(40,50,110,0.20), inset 0 1px 0 rgba(255,255,255,0.9); font-size: 13px; line-height: 1.4">
+
+<div class="om-bar" style="position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 18px">
+<span style="width: 12px; height: 12px; border-radius: 6px; background: #FF5F57"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #FEBC2E"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #28C840"></span>
+<span class="om-badge" style="margin-left: auto; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.85); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #1D1D1F; white-space: nowrap">0<span id="om-stepnum">1</span> / 03 · <span id="om-steplabel">Slot spotted &amp; booked</span></span>
+</div>
+
+<div class="om-mp" style="position: absolute; left: 14px; top: 64px; width: calc(56% - 21px); height: 562px; box-sizing: border-box; padding: 12px 12px 0; border-radius: 20px; background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.9); display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+<div style="height: 24px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 4px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#005BC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8M13 8l4 4-4 4"></path></svg><strong style="font-size: 15px">To handle</strong></div>
+
+<div class="om-claire om-src2 om-cl" style="height: 176px; flex: none; box-sizing: border-box; padding: 10px 12px; border-radius: 14px; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><strong>Claire Martin</strong><span style="color: #4E4E54">9:12</span></div>
+<span style="font-weight: 600">Product review next week?</span>
+<span class="om-snip" style="color: #4E4E54">Would Tuesday afternoon or Thursday at 2 pm work for you?</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px">
+<svg class="om-calic" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4E4E54" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+<span class="om-chip" style="animation-delay: .3s; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.9); border: 1px solid rgba(60,60,80,0.14); font-weight: 600; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 3px; background: #005BC0"></span>Tue 10 · afternoon</span>
+<span class="om-chip" style="animation-delay: .5s; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.9); border: 1px solid rgba(60,60,80,0.14); font-weight: 600; color: #4E4E54; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 3px; background: #C4000F"></span>Thu 12 · 14:00</span>
+</div>
+<div class="om-replies" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px">
+<span style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: #005BC0; color: #ffffff; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>Sounds good for Tue 10 · afternoon</span>
+<span class="om-rpx" style="display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.9); border: 1px solid rgba(60,60,80,0.14); font-weight: 600">Suggest times</span>
+<span class="om-rpx" style="display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.9); border: 1px solid rgba(60,60,80,0.14); font-weight: 600">Reply</span>
+</div>
+</div>
+
+<div class="om-src1 om-r1" style="height: 70px; flex: none; box-sizing: border-box; padding: 10px 12px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><strong>Accounting</strong><span style="color: #4E4E54">8:40</span></div>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pay invoice #2214 — due Friday</span>
+</div>
+<div class="om-r2" style="height: 70px; flex: none; box-sizing: border-box; padding: 10px 12px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><strong>Léo Bernard</strong><span style="color: #4E4E54">Yesterday</span></div>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Draft deck attached — comments welcome</span>
+</div>
+</div>
+
+<div class="om-dp" style="position: absolute; left: calc(56% + 7px); right: 14px; top: 64px; height: 562px; border-radius: 20px; background: rgba(255,255,255,0.66); border: 1px solid rgba(255,255,255,0.9); overflow: hidden">
+<div style="position: absolute; left: 14px; right: 14px; top: 10px; display: flex; align-items: baseline; gap: 8px"><strong style="font-size: 15px">My day</strong><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #4E4E54">Tue 10</span></div>
+<div class="om-early" style="position: absolute; left: 10px; right: 12px; top: 40px; height: 1px; background: rgba(60,60,80,0.12)"></div><span class="om-early" style="position: absolute; left: 10px; top: 42px; font-size: 11px; color: #5E5E63">9:00</span>
+<div class="om-early" style="position: absolute; left: 50px; right: 12px; top: 98px; height: 1px; background: rgba(60,60,80,0.12)"></div><span class="om-early" style="position: absolute; left: 10px; top: 90px; font-size: 11px; color: #5E5E63">10:00</span>
+<div class="om-early" style="position: absolute; left: 50px; right: 12px; top: 156px; height: 1px; background: rgba(60,60,80,0.12)"></div><span class="om-early" style="position: absolute; left: 10px; top: 148px; font-size: 11px; color: #5E5E63">11:00</span>
+<div class="om-hl12" style="position: absolute; left: 50px; right: 12px; top: 214px; height: 1px; background: rgba(60,60,80,0.12)"></div><span class="om-ht12" style="position: absolute; left: 10px; top: 206px; font-size: 11px; color: #5E5E63">12:00</span>
+<div class="om-hl13" style="position: absolute; left: 50px; right: 12px; top: 272px; height: 1px; background: rgba(60,60,80,0.12)"></div><span class="om-ht13" style="position: absolute; left: 10px; top: 264px; font-size: 11px; color: #5E5E63">13:00</span>
+<div class="om-hl14" style="position: absolute; left: 50px; right: 12px; top: 330px; height: 1px; background: rgba(60,60,80,0.12)"></div><span class="om-ht14" style="position: absolute; left: 10px; top: 322px; font-size: 11px; color: #5E5E63">14:00</span>
+<div class="om-hl15" style="position: absolute; left: 50px; right: 12px; top: 388px; height: 1px; background: rgba(60,60,80,0.12)"></div><span class="om-ht15" style="position: absolute; left: 10px; top: 380px; font-size: 11px; color: #5E5E63">15:00</span>
+<div class="om-hl16" style="position: absolute; left: 50px; right: 12px; top: 446px; height: 1px; background: rgba(60,60,80,0.12)"></div><span class="om-ht16" style="position: absolute; left: 10px; top: 438px; font-size: 11px; color: #5E5E63">16:00</span>
+<div class="om-hl17" style="position: absolute; left: 50px; right: 12px; top: 504px; height: 1px; background: rgba(60,60,80,0.12)"></div><span class="om-ht17" style="position: absolute; left: 10px; top: 496px; font-size: 11px; color: #5E5E63">17:00</span>
+
+<div class="om-early" style="position: absolute; left: 56px; right: 12px; top: 99px; height: 56px; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: rgba(114,152,224,0.24); border-left: 3px solid #7298E0; font-weight: 600">Team stand-up</div>
+<div class="om-ev2" style="position: absolute; left: 56px; right: 12px; top: 244px; height: 56px; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: rgba(111,176,143,0.24); border-left: 3px solid #6FB08F; font-weight: 600">Lunch with Léo</div>
+
+<div class="om-brk" style="position: absolute; left: 50px; right: 12px; top: 331px; height: 57px">
+<div class="om-brkline" style="position: absolute; left: 0; top: 0; bottom: 0; width: 6px; box-sizing: border-box; border: 2.5px solid #005BC0; border-right: 0; border-radius: 4px 0 0 4px"></div>
+<span class="om-brkpill" style="position: absolute; right: 0; top: 16px; padding: 3px 10px; border-radius: 999px; background: #005BC0; color: #ffffff; font-weight: 600; font-size: 12px; white-space: nowrap">14:00 – 15:00</span>
+</div>
+
+<div class="om-booked" style="position: absolute; left: 56px; right: 12px; top: 331px; height: 56px; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: rgba(114,152,224,0.28); border-left: 3px solid #7298E0; display: flex; flex-direction: column"><strong>Product review</strong><span class="om-bksub" style="font-size: 11px; color: #4E4E54">14:00 – 15:00 · with Claire</span></div>
+<span class="om-t16" style="position: absolute; left: 4px; top: 437px; padding: 2px 7px; border-radius: 999px; background: #005BC0; color: #ffffff; font-size: 11px; font-weight: 600">16:00</span>
+<div class="om-task" style="position: absolute; left: 48px; top: 431px; width: 210px; height: 30px; box-sizing: border-box; padding: 0 12px; border-radius: 15px; background: rgba(255,255,255,0.95); border: 1px solid rgba(60,60,80,0.14); box-shadow: 0 4px 12px rgba(40,50,110,0.12); display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; overflow: hidden"><span style="width: 12px; height: 12px; border-radius: 6px; border: 2px solid #005BC0; box-sizing: border-box; flex: none"></span><span>Pay invoice<span class="om-num"> #2214</span></span></div>
+</div>
+
+<div class="om-g1" style="left: 26px; top: 292px; width: 210px; height: 70px; background: rgba(255,255,255,0.86); border: 1px solid rgba(255,255,255,0.95); box-shadow: 0 10px 16px rgba(0,0,0,0.24); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px)">
+<div class="om-gc" style="position: absolute; inset: 0; padding: 10px 12px 10px 15px; display: flex; flex-direction: column; gap: 2px; border-left: 3px solid #E8946A"><strong style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pay invoice #2214 — due Friday</strong><span style="color: #4E4E54">Accounting</span></div>
+<div class="om-gp" style="position: absolute; inset: 0; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap"><span style="width: 12px; height: 12px; border-radius: 6px; border: 2px solid #005BC0; box-sizing: border-box; flex: none"></span><span>Pay invoice<span class="om-num"> #2214</span></span></div>
+</div>
+
+<div class="om-g2" style="left: 26px; top: 108px; width: 210px; height: 176px; background: rgba(255,255,255,0.88); border: 1px solid rgba(255,255,255,0.95); box-shadow: 0 10px 16px rgba(0,0,0,0.24); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px)">
+<div style="position: absolute; inset: 0; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 1px; border-left: 3px solid #005BC0">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #4E4E54; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4E4E54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>Invitation to Claire</span>
+<strong style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Product review · 14:00 – 15:00</strong>
+</div>
+</div>
+
+<div class="om-scrim" style="position: absolute; inset: 0; background: rgba(240,240,248,0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 6"></div>
+<div class="om-form" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 380px; max-width: calc(100% - 24px); box-sizing: border-box; padding: 20px; border-radius: 26px; background: rgba(255,255,255,0.92); border: 1px solid #ffffff; box-shadow: 0 30px 70px rgba(40,50,110,0.28); z-index: 7; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-size: 17px">Invitation to Claire</strong>
+<div style="display: flex; flex-direction: column; border-radius: 14px; background: rgba(238,240,244,0.9)">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-bottom: 1px solid rgba(60,60,80,0.1)"><span style="color: #4E4E54">Title</span><span style="font-weight: 600">Product review</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-bottom: 1px solid rgba(60,60,80,0.1)"><span style="color: #4E4E54">Calendar</span><span style="font-weight: 600">Work</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-bottom: 1px solid rgba(60,60,80,0.1)"><span style="color: #4E4E54">When</span><span style="font-weight: 600">Tue 10 · 14:00 – 15:00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px"><span style="color: #4E4E54">Guests</span><span style="font-weight: 600">claire@example.com</span></div>
+</div>
+<span style="color: #4E4E54; font-size: 12px">Google will send the invitation.</span>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<span style="padding: 7px 16px; border-radius: 999px; background: rgba(238,240,244,0.95); font-weight: 600">Cancel</span>
+<span class="om-sendbtn" style="padding: 7px 16px; border-radius: 999px; background: #005BC0; color: #ffffff; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35)">Send invitation</span>
+</div>
+</div>
+
+<div class="om-drawer" style="position: absolute; left: 14px; top: 300px; width: calc(56% - 21px); height: 326px; box-sizing: border-box; padding: 14px; border-radius: 20px; background: #ffffff; border: 1px solid #ffffff; box-shadow: 0 -10px 30px rgba(40,50,110,0.14); z-index: 4; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #4E4E54; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Re: Product review · To Claire Martin</span>
+<div style="display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border-radius: 999px; background: rgba(238,240,244,0.95)">
+<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="#005BC0" style="flex: none"><path d="M12 2l1.8 5.6L19.5 9.5l-5.7 1.9L12 17l-1.8-5.6L4.5 9.5l5.7-1.9z M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg>
+<span style="flex: 1; min-width: 0; color: #5E5E63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">What you want to say (optional) — accept, decline politely…</span>
+<span class="om-sugg" style="flex: none; padding: 5px 12px; border-radius: 999px; background: #005BC0; color: #ffffff; font-weight: 600">Suggest</span>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.55">
+<span class="om-w" style="animation-delay: 2.40s">Hi </span><span class="om-w" style="animation-delay: 2.52s">Claire,</span><br>
+<span class="om-w" style="animation-delay: 2.76s">Tuesday </span><span class="om-w" style="animation-delay: 2.88s">afternoon </span><span class="om-w" style="animation-delay: 3.00s">works </span><span class="om-w" style="animation-delay: 3.12s">well </span><span class="om-w" style="animation-delay: 3.24s">for </span><span class="om-w" style="animation-delay: 3.36s">me — </span><span class="om-w" style="animation-delay: 3.48s">shall </span><span class="om-w" style="animation-delay: 3.60s">we </span><span class="om-w" style="animation-delay: 3.72s">say </span><span class="om-w" style="animation-delay: 3.84s">2 pm? </span><span class="om-w" style="animation-delay: 4.08s">I'll </span><span class="om-w" style="animation-delay: 4.20s">send </span><span class="om-w" style="animation-delay: 4.32s">you </span><span class="om-w" style="animation-delay: 4.44s">an </span><span class="om-w" style="animation-delay: 4.56s">invitation.</span><br>
+<span class="om-w" style="animation-delay: 4.80s">Best, </span><span class="om-w" style="animation-delay: 4.92s">Thibaud</span>
+</p>
+<span class="om-note" style="font-size: 12px; color: #4E4E54">Written by your Mac's model — review it, especially dates and figures.</span>
+<div style="margin-top: auto; display: flex; justify-content: flex-end"><span style="padding: 7px 18px; border-radius: 999px; background: #005BC0; color: #ffffff; font-weight: 600">Send</span></div>
+</div>
+
+</div>
+</div>
+
 </div>
 </section>
 
-<p class="signature">Conçu et développé par Thibaud Pitaud.</p>
-<p><a href="privacy.html">Politique de confidentialité</a> · <a href="terms.html">Conditions d'utilisation</a></p>
-<footer>Contact : thibaud.pitaud@gmail.com</footer>
-</main></body></html>
+
+  <section class="s om-sortsec" id="om-sort" style="padding-top:24px">
+    <div class="wrap">
+      <p class="mono">03 — Sorted for you</p>
+      <h2>Three piles. <span class="it">Only one</span> needs you.</h2>
+      <p class="lead">OneMail sorts every inbox on your Mac: what's waiting on you, what's just worth knowing, and the newsletters — kept out of the way.</p>
+      <div class="piles">
+        <div class="pile p1"><div class="hd"><b>To handle</b><span class="n">3</span></div><span class="sub">Waiting on a reply or an action</span>
+          <div class="mail om-pi" style="animation-delay:0.15s"><strong>Claire Martin</strong><span>Product review next week?</span></div>
+          <div class="mail om-pi" style="animation-delay:0.30s"><strong>Accounting</strong><span>Invoice #2214 — due Friday</span></div>
+          <div class="mail om-pi" style="animation-delay:0.45s"><strong>Léo Bernard</strong><span>Draft deck — comments welcome</span></div></div>
+        <div class="pile p2"><div class="hd"><b>For your information</b><span class="n">8</span></div><span class="sub">Worth knowing, nothing to do</span>
+          <div class="mail om-pi" style="animation-delay:0.60s"><strong>Your airline</strong><span>Check-in is open for Friday</span></div>
+          <div class="mail om-pi" style="animation-delay:0.75s"><strong>Shop</strong><span>Your order has shipped</span></div></div>
+        <div class="pile p3"><div class="hd"><b>Newsletters</b><span class="n">12</span></div><span class="sub">Out of the way, summed up</span>
+          <div class="mail om-pi" style="animation-delay:0.90s"><strong>The Weekly Byte</strong><span class="mono" style="font-size:11px;letter-spacing:.08em;color:var(--accent)">In brief</span><span>• Chipmakers expand in Europe</span><span>• A new open-source browser</span><span>• Three apps worth a look</span></div></div>
+      </div>
+      <div class="moved om-movebar"><p>Not in the right pile? <strong>Drag it where it belongs.</strong> OneMail then offers to do the same for all of that sender's emails.</p><span class="pill">For all their emails</span></div>
+
+      <div class="topics" id="om-topics">
+        <div class="txt">
+          <span class="mono">Followed topics</span>
+          <h3>Name what matters. <span class="it" style="white-space:nowrap">It rises.</span></h3>
+          <p>Add a topic and the words that define it. Newsletters that mention it jump to the top of the pile — with the passage that does, so you read the part that matters.</p>
+          <p>Follow a newsletter and its next issues come summed up in three points.</p>
+          <span class="mono" style="font-size:12px;letter-spacing:.06em;text-transform:none">Whole words · case and accents ignored</span>
+        </div>
+        <div class="vis">
+          <div class="pane" style="display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.8)">
+            <strong>Followed topics</strong>
+            <div class="tg"><span class="sw"></span><div style="display:flex;flex-direction:column"><strong style="font-size:15px">Mistral</strong><span style="font-size:14px;color:var(--ink2)">Mistral · Le Chat</span></div></div>
+            <div class="tg"><span class="sw"></span><div style="display:flex;flex-direction:column"><strong style="font-size:15px">Heat pumps</strong><span style="font-size:14px;color:var(--ink2)">heat pump · heat pumps</span></div></div>
+          </div>
+          <div class="pane" style="background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:8px">
+            <strong>Newsletters</strong>
+            <div class="glass om-hit" style="background:#fff;box-shadow:0 6px 18px rgba(40,50,110,.10);position:relative;z-index:1"><div style="display:flex;justify-content:space-between"><strong style="font-size:15px">AI Morning</strong><span style="font-size:14px;color:var(--ink2)">7:02</span></div>
+              <div class="hit om-hitx" style="margin-top:6px"><b>Mistral</b><em>“…Mistral is releasing a new open-weight model this week, aimed at…”</em></div></div>
+            <div class="om-down" style="display:flex;flex-direction:column;gap:8px"><div class="glass" style="display:flex;justify-content:space-between"><strong style="font-size:15px">Design Digest</strong><span style="font-size:14px;color:var(--ink2)">Yesterday</span></div>
+            <div class="glass" style="display:flex;justify-content:space-between"><strong style="font-size:15px">City Weekend</strong><span style="font-size:14px;color:var(--ink2)">Yesterday</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s band" id="private">
+    <div class="wrap">
+      <p class="mono">04 — Private by design</p>
+      <h2 style="margin-top:24px">Nothing leaves<br><span class="it">your Mac.</span></h2>
+      <p class="lead" style="margin-top:32px">OneMail has no servers of its own. It collects nothing, sells nothing and shares nothing.</p>
+      <div class="facts">
+        <div><b>On-device model</b><span>Emails are analyzed by a model that runs on your Mac.</span></div>
+        <div><b>Local + Keychain</b><span>Data stays in a local database. Sign-in tokens live in the macOS Keychain.</span></div>
+        <div><b>No ads, no analytics</b><span>OneMail only talks to your own providers. Nothing goes to third parties.</span></div>
+      </div>
+      <a class="ghost" href="#privacy-policy">Read the Privacy Policy →</a>
+    </div>
+  </section>
+
+  <section class="mesh closing om-ctasec">
+    <div class="blob b" style="left:10%;top:10%;width:50%;height:80%;background:#B9D4EC" aria-hidden="true"></div>
+    <div class="wrap">
+      <h2>Everything that needs you. <span class="it">Nothing else.</span></h2>
+      <div class="actions" style="margin-top:40px">
+        <a class="btn cta" href="mailto:thibaud.pitaud@gmail.com?subject=OneMail%20waitlist">Join the waitlist</a>
+        <p class="small">One email at launch — nothing else. <a href="mailto:thibaud.pitaud@gmail.com">thibaud.pitaud@gmail.com</a></p>
+        <p class="soon">Coming to the Mac App Store</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- LEGAL VIEWS -->
+<div id="view-doc" class="hidden">
+  <div class="mesh" style="background:var(--bg)">
+    <div class="blob a" aria-hidden="true"></div><div class="blob b" aria-hidden="true"></div>
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href="#product" aria-label="OneMail, home">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#B3BFEE"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 16.2l2.8 2.8 5.4-5.6" fill="none" stroke="#005BC0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>OneMail</span>
+        </a>
+        <nav aria-label="Main">
+          <a class="nl" href="#product">Home</a>
+          <a class="nl" href="#support">Support</a>
+          <a class="nl" href="#privacy-policy">Privacy</a>
+          <a class="nl" href="#terms">Terms</a>
+        </nav>
+      </header>
+      <div class="legal-hero" id="doc-hero"></div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:-8px">
+
+    <main class="doc hidden" id="doc-support">
+      <div class="item"><span class="k">01</span><div class="b"><h2>Requirements</h2><p>OneMail runs on macOS 26.4 or later. Its on-device features — sorting, summaries, drafts — use Apple's on-device model and need a Mac with Apple Intelligence turned on.</p></div></div>
+      <div class="item"><span class="k">02</span><div class="b"><h2>Accounts</h2><p>Mail from Gmail, Outlook, iCloud and any IMAP server. Calendars and tasks from Google, Microsoft and Apple.</p></div></div>
+      <div class="item"><span class="k">03</span><div class="b"><h2>Remove OneMail's access</h2><p>Google: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Microsoft: remove OneMail from the apps connected to your Microsoft account. iCloud and IMAP: delete the app password you created for OneMail.</p></div></div>
+      <div class="item"><span class="k">04</span><div class="b"><h2>Erase your data</h2><p>In OneMail, Settings → Advanced → “Erase everything” deletes everything the app keeps on your Mac. Nothing is kept anywhere else.</p></div></div>
+      <div class="item"><span class="k">05</span><div class="b"><h2>Report a problem</h2><p>Write to us with your macOS version, your OneMail version (OneMail → About OneMail) and what happened. Please don't send the content of your emails.</p></div></div>
+      <div class="item"><span class="k">Contact</span><div class="b"><h2>Contact</h2><p><a href="mailto:thibaud.pitaud@gmail.com">thibaud.pitaud@gmail.com</a></p></div></div>
+    </main>
+
+    <main class="doc hidden" id="doc-privacy-policy">
+      <div class="short"><p class="mono">In short</p><p>OneMail runs on your Mac. Your email, calendar and tasks stay between your Mac and your provider (Google, Microsoft, Apple or your mail server). OneMail has no servers of its own, and collects, sells and shares nothing. The only thing this website keeps is the email address you give us if you join the waitlist.</p></div>
+      <div class="item"><span class="k">01</span><div class="b"><h2>What OneMail reads</h2><ul>
+        <li><strong>Your email</strong>, to show unread messages, spot what needs action, and mark a message as read when you ask.</li>
+        <li><strong>Your calendar</strong>, to display it and to create or move an event when you ask.</li>
+        <li><strong>Your tasks</strong>, to display them, create them and check them off when you ask.</li></ul></div></div>
+      <div class="item"><span class="k">02</span><div class="b"><h2>Where this data goes</h2><p>Emails are analyzed by a model that runs on your Mac. Data is kept in a local database on your Mac. Sign-in tokens are stored in the macOS Keychain. OneMail only contacts the services of your own accounts (Google, Microsoft, Apple, your IMAP server). There is no advertising, no usage analytics and nothing sent to third parties.</p></div></div>
+      <div class="item"><span class="k">03</span><div class="b"><h2>Google user data</h2><p>OneMail's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. This data is used only for the features described above. It is never transferred to anyone, and never used for advertising or to train a model.</p></div></div>
+      <div class="item"><span class="k">04</span><div class="b"><h2>Deleting your data</h2><p>In OneMail, Settings → Advanced → “Erase everything” deletes everything the app keeps on your Mac. You can also remove OneMail's access to your Google account at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p></div></div>
+      <div class="item"><span class="k">05</span><div class="b"><h2>The waitlist (this website)</h2><p>If you join the waitlist by writing to us, we keep only the email address you write from, to tell you when OneMail launches. It is never shared or sold, and you can ask us to delete it at any time by writing to the contact address below. This applies to the website only — the OneMail app itself collects nothing.</p></div></div>
+      <div class="item"><span class="k">06</span><div class="b"><h2>Contact</h2><p><a href="mailto:thibaud.pitaud@gmail.com">thibaud.pitaud@gmail.com</a></p></div></div>
+    </main>
+
+    <main class="doc hidden" id="doc-terms">
+      <div class="item"><span class="k">01</span><div class="b"><p class="big">OneMail is provided as is, without warranty. It acts on your accounts only when you ask it to, or according to the settings you choose. You remain responsible for how your accounts are used and for complying with your providers' terms (Google, Microsoft, Apple).</p></div></div>
+      <div class="item"><span class="k">02</span><div class="b"><p class="big">You can stop using OneMail at any time and remove its access from your account settings.</p></div></div>
+      <div class="item"><span class="k">Contact</span><div class="b"><p class="big"><a href="mailto:thibaud.pitaud@gmail.com">thibaud.pitaud@gmail.com</a></p></div></div>
+    </main>
+  </div>
+</div>
+
+<footer class="foot">
+  <span>© 2026 OneMail · <a href="mailto:thibaud.pitaud@gmail.com">thibaud.pitaud@gmail.com</a></span>
+  <span class="links"><a href="#support">Support</a><a href="#privacy-policy">Privacy Policy</a><a href="#terms">Terms of Use</a></span>
+</footer>
+
+<script>
+(function(){
+  var DOCS={
+    'support':{kicker:'Help · Answers and contact',title:'Help &amp;<br><span class="it">support.</span>',doc:'OneMail — Support'},
+    'privacy-policy':{kicker:'Legal · Last updated September 27, 2026',title:'Privacy<br><span class="it">Policy.</span>',doc:'OneMail — Privacy Policy'},
+    'terms':{kicker:'Legal · Last updated September 27, 2026',title:'Terms<br><span class="it">of Use.</span>',doc:'OneMail — Terms of Use'}
+  };
+  var home=document.getElementById('view-home'),docv=document.getElementById('view-doc'),hero=document.getElementById('doc-hero');
+  function route(){
+    var h=(location.hash||'').replace('#','');
+    if(DOCS[h]){
+      var d=DOCS[h];
+      home.classList.add('hidden');docv.classList.remove('hidden');
+      Object.keys(DOCS).forEach(function(k){document.getElementById('doc-'+k).classList.toggle('hidden',k!==h);});
+      hero.innerHTML='<p class="mono">'+d.kicker+'</p><h1>'+d.title+'</h1>';
+      document.title=d.doc;
+      window.scrollTo(0,0);
+    }else{
+      docv.classList.add('hidden');home.classList.remove('hidden');
+      document.title='OneMail';
+      var el=h&&document.getElementById(h);
+      if(el){el.scrollIntoView();}else{window.scrollTo(0,0);}
+    }
+  }
+  window.addEventListener('hashchange',route);
+  route();
+})();
+</script>
+<script>
+(function(){
+  var root=document.getElementById('view-home');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var stage=root.querySelector('.om-st'),sortEl=document.getElementById('om-sort'),topEl=document.getElementById('om-topics');
+  var heroSec=root.querySelector('.om-herosec'),pin=root.querySelector('.om-pin'),ctaSec=root.querySelector('.om-ctasec');
+  var chapters=[0,1,2].map(function(i){return document.getElementById('om-step-'+i);});
+  var tail=root.querySelector('.om-tail');
+  var labels=['Slot spotted & booked','Email → task','Reply drafted'];
+  var times=[7300,4000,5900];
+  var step=0,lock=0,armed=false,T={stage:0,hero:0,pin:0,cta:0,sort:0,top:0};
+  function clamp(x){return x<0?0:x>1?1:x;}
+  function setAll(el,fn,filter){
+    if(!el||!el.getAnimations)return;
+    el.getAnimations({subtree:true}).forEach(function(a){
+      var n=a.animationName||'';
+      if(filter&&!filter(n))return;
+      try{a.pause();a.currentTime=fn(n);}catch(e){}
+    });
+  }
+  var topNames={omRiseTop:1,omDownK:1,omDownKm:1,omUp:0};
+  function scrub(){
+    if(!armed)return;
+    setAll(heroSec,function(n){return n==='omHeroOut'?Math.min(1,T.hero/0.6)*1000:n==='omPreviewIn'?T.pin:T.hero*9000;},function(n){return true;});
+    setAll(ctaSec,function(){return T.cta*9000;},function(n){return n!=='driftA'&&n!=='driftB';});
+    setAll(stage,function(){return T.stage;});
+    setAll(topEl,function(){return T.top;},function(n){return true;});
+    if(sortEl){
+      sortEl.getAnimations({subtree:true}).forEach(function(a){
+        if(topEl&&topEl.contains(a.effect.target))return;
+        try{a.pause();a.currentTime=T.sort;}catch(e){}
+      });
+    }
+  }
+  function track(){
+    var vh=window.innerHeight,narrow=window.innerWidth<=860;
+    if(reduce||vh>1600||!stage||!stage.getAnimations){
+      if(armed){armed=false;root.classList.remove('om-live');if(sortEl)sortEl.classList.remove('om-armed','om-in');if(topEl)topEl.classList.remove('om-tarmed','om-tin');}
+      return;
+    }
+    if(!armed){armed=true;root.classList.add('om-live');if(sortEl)sortEl.classList.add('om-armed','om-in');if(topEl)topEl.classList.add('om-tarmed','om-tin');}
+    var frac=narrow?0.8:0.45,y=vh*frac,s=step;
+    if(Date.now()>lock){
+      s=0;
+      for(var i=0;i<3;i++){if(chapters[i].getBoundingClientRect().top<=y)s=i;}
+    }
+    if(s!==step){
+      step=s;
+      stage.classList.remove('om-s0','om-s1','om-s2');stage.classList.add('om-s'+s);
+      document.getElementById('om-stepnum').textContent=String(s+1);
+      document.getElementById('om-steplabel').textContent=labels[s];
+      chapters.forEach(function(c,k){c.style.opacity=k===s?1:0.32;var b=c.querySelector('button');if(b)b.setAttribute('aria-pressed',k===s?'true':'false');});
+    }
+    var c=chapters[s],r=c.getBoundingClientRect(),range=r.height;
+    if(s===2&&tail)range+=tail.getBoundingClientRect().height/2;
+    T.stage=clamp((y-r.top)/(range*0.85))*times[s];
+    if(heroSec){var hr=heroSec.getBoundingClientRect();T.hero=clamp(-hr.top/hr.height);}
+    if(pin){var pr=pin.parentElement.getBoundingClientRect();T.pin=clamp((vh*0.95-pr.top-pin.offsetTop)/(vh*0.6))*1000;}
+    if(ctaSec){var cr=ctaSec.getBoundingClientRect();T.cta=clamp((vh-cr.top)/(cr.height+vh)*1.0);}
+    if(sortEl){T.sort=clamp((vh*0.95-sortEl.getBoundingClientRect().top)/(vh*0.7))*1900;}
+    if(topEl){T.top=clamp((vh*0.9-topEl.getBoundingClientRect().top)/(vh*0.55))*2000;}
+    scrub();
+  }
+  var ticking=false;
+  function on(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;track();});}
+  document.addEventListener('scroll',on,{capture:true,passive:true});
+  window.addEventListener('resize',on);
+  root.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;
+    var i=+b.getAttribute('data-go');lock=Date.now()+1100;step=-1;
+    chapters[i].scrollIntoView({behavior:'smooth',block:'center'});
+    lock=Date.now()+1100;
+  });
+  window.addEventListener('hashchange',function(){setTimeout(on,50);});
+  on();setTimeout(on,300);
+})();
+</script>
+</body>
+</html>
