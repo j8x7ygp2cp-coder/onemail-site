@@ -1,7 +1,15 @@
-:root{--bg:#fbfaf8;--fg:#1d1d1f;--mute:#6e6e73;--accent:#2f6fde}
-@media (prefers-color-scheme:dark){:root{--bg:#161618;--fg:#f2f2f4;--mute:#a1a1a6;--accent:#6ea0ff}}
+:root{--bg:#fbfaf8;--fg:#1d1d1f;--mute:#6e6e73;--accent:#2f6fde;--card:#f1efeb}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--fg:#f2f2f4;--mute:#a1a1a6;--accent:#6ea0ff;--card:#222226}}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:680px;margin:0 auto;padding:48px 16px}
 h1{font-size:2rem;margin:0 0 .25em}h2{font-size:1.15rem;margin-top:2em}
 p.lead{color:var(--mute);font-size:1.1rem;margin-top:0}
 a{color:var(--accent)}footer{margin-top:3em;color:var(--mute);font-size:.9rem}
+.hero{text-align:center;margin-bottom:2.5em}
+.app-icon{display:block;margin:0 auto 1em;width:128px;height:128px;filter:drop-shadow(0 8px 24px rgba(60,60,120,.18))}
+.hero h1{font-size:2.6rem;letter-spacing:-.02em}
+.points{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.point{background:var(--card);border-radius:16px;padding:20px}
+.point h2{font-size:1.05rem;margin:0 0 .4em}
+.point p{margin:0;font-size:.95rem;color:var(--mute)}
+.signature{margin-top:2.5em;color:var(--mute);font-style:italic}
