@@ -182,6 +182,17 @@ section.s h2{margin-top:20px;max-width:980px;font-size:clamp(38px,5.6vw,72px);li
 footer.foot{max-width:1200px;margin:0 auto;padding:36px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--ink2)}
 footer.foot .links{display:flex;flex-wrap:wrap;gap:8px 24px}
 
+/* sign-off: the icon's ring and check, peeking up at the very end of the page (OneMail's one quiet signature) */
+.om-sign{--sz:clamp(340px,44vw,620px);--mt:clamp(80px,7vw,104px);position:relative;height:calc(var(--mt) + var(--sz) * .58);overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
+.om-sign::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 90% at 50% 100%,#D8CFF0 0,#CBD6F2 40%,transparent 75%)}
+.om-sign p{position:absolute;top:clamp(20px,3vw,36px);left:0;right:0;text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.4vw,30px);color:var(--ink2);z-index:1}
+.om-sign svg{position:relative;width:var(--sz);height:var(--sz);margin-top:var(--mt);flex:none}
+.om-sign .ring{fill:none;stroke:#fff;stroke-width:15}
+.om-sign .tick{fill:none;stroke:var(--accent);stroke-width:15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.om-sign.om-wait .tick{stroke-dashoffset:1}
+.om-sign.om-go .tick{transition:stroke-dashoffset .9s cubic-bezier(.65,0,.35,1) .15s;stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.om-sign .tick{transition:none !important;stroke-dashoffset:0 !important}}
+
 /* legal views */
 .legal-hero{padding:96px 0 64px}
 .legal-hero h1{margin-top:24px;font-size:clamp(52px,9vw,124px);line-height:.95;letter-spacing:-.05em;font-weight:800}
@@ -662,6 +673,10 @@ footer.foot .links{display:flex;flex-wrap:wrap;gap:8px 24px}
   <span>© 2026 OneMail · <a href="mailto:thibaud.pitaud@gmail.com">thibaud.pitaud@gmail.com</a></span>
   <span class="links"><a href="#support">Support</a><a href="#privacy-policy">Privacy Policy</a><a href="#terms">Terms of Use</a></span>
 </footer>
+<div class="om-sign om-wait" aria-hidden="true">
+  <p>Inbox handled.</p>
+  <svg viewBox="0 0 200 200"><circle class="ring" cx="100" cy="100" r="78"/><path class="tick" pathLength="1" d="M68 104 L90 125 L134 80"/></svg>
+</div>
 
 <script>
 (function(){
@@ -766,6 +781,14 @@ footer.foot .links{display:flex;flex-wrap:wrap;gap:8px 24px}
   });
   window.addEventListener('hashchange',function(){setTimeout(on,50);});
   on();setTimeout(on,300);
+})();
+</script>
+<script>
+(function(){
+  var el=document.querySelector('.om-sign');if(!el)return;
+  if(!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){el.classList.remove('om-wait');return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){el.classList.add('om-go');el.classList.remove('om-wait');io.disconnect();}});},{threshold:.5});
+  io.observe(el);
 })();
 </script>
 </body>
